@@ -1,6 +1,6 @@
 # Payments Fraud Analysis
 
-End-to-end analysis of 6.36M simulated mobile-money transactions (PaySim) using SQL, R, with a one-page management summary.
+Analysis of 6.36M simulated mobile-money transactions (PaySim) using SQL and R: where fraud concentrates, how well the existing detection rule performs, and which rule design would catch more fraud at an acceptable cost. A Power BI dashboard and one-page management summary are in progress.
 
 ## Business question
 
@@ -64,6 +64,14 @@ Where does fraud concentrate, how well does the existing detection rule perform,
 - `07_rule_comparison.R`: rule comparison in R
 - `08_charts.R` and `charts/`: charts produced in R (ggplot2)
 - Power BI dashboard and management summary: in progress
+
+## How to reproduce
+
+1. Download `PS_20174392719_1491204439457_log.csv` from the [Kaggle dataset](https://www.kaggle.com/datasets/ealaxi/paysim1) (not included in this repo because of its size).
+2. Import it into a SQLite database named `paysim.db` in this folder, as a table called `transactions` (for example with DB Browser for SQLite: File → Import → Table from CSV file).
+3. Run the queries in `01`–`06` against `paysim.db`.
+4. In R, with the working directory set to this folder, run `07_rule_comparison.R`, then `08_charts.R` (it sources script 07 and saves the charts to `charts/`).
+   Packages: `DBI`, `RSQLite`, `dplyr`, `ggplot2`, `scales`.
 
 ## Limitations
 
