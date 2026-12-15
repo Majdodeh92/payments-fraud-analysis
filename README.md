@@ -15,7 +15,7 @@ Where does fraud concentrate, how well does the existing detection rule perform,
 ## Tools
 
 - SQL (SQLite via DB Browser for SQLite)
-- R (analysis and modelling) – in progress
+- R (rule evaluation and analysis)
 - Power BI (KPI dashboard) – in progress
 
 ## Key findings
@@ -34,16 +34,30 @@ Where does fraud concentrate, how well does the existing detection rule perform,
 6. **Fraud runs around the clock; legitimate activity does not.** Fraud volume is nearly flat (274–375 cases per hour of day), while legitimate volume drops sharply overnight. As a result, the fraud rate peaks at about 22% between 04:00 and 05:00. Hours 02:00–06:00 carry only 0.27% of transactions but 20.7% of all fraud, which supports stricter overnight thresholds at little cost to legitimate customers.
    *Caveat:* the flat fraud pattern may reflect how the simulation generated fraud.
 
-7. *(in progress)*
+7. **Rule comparison (R): precision vs. recall trade-off.** Four rules were evaluated on TRANSFER and CASH_OUT transactions:
+
+   | Rule | Recall | Precision | Fraud value caught |
+   | --- | --- | --- | --- |
+   | Existing rule | 0.19% | 100% | 0.08B |
+   | Amount above 99th percentile | 16.0% | 4.8% | 8.17B |
+   | Night hours (02:00–06:00) | 20.7% | 35.7% | 2.62B |
+   | Full drain | 97.5% | 100% | 10.55B |
+
+   Full drain dominates on every metric, but it catches 97.5% of cases and only 87.5% of value: the 205 cases it misses average about 7.4M each. The large-amount rule catches much of that value but creates 26,388 false alarms, so it works best as a complement rather than on its own.
+
+8. **Recommendation: a two-tier rule catches 99.9% of fraud value.** Combining full drain with the large-amount rule raises recall to 99.4% and value caught to 12.04B of 12.06B (99.9%). The extra 26,541 alerts recover about 1.49B, roughly 56K per additional alert, so the combination pays off as long as reviewing an alert costs less than that. Proposed design:
+   - **Tier 1 – full drain:** automatic block (zero false positives in this data).
+   - **Tier 2 – large amount only:** manual review rather than block, to avoid stopping 26K legitimate customers.
+
+   *Caveats:* the cost model assumes 100 units per review and excludes customer friction from delayed legitimate payments. The 99th-percentile threshold was set and tested on the same data; in practice it should be validated on a holdout period.
+
+9. *(in progress)*
 
 ## Repository structure
 
-```
-sql/        SQL queries, one file per business question
-r/          R analysis
-dashboard/  Power BI file and screenshots
-report/     One-page management summary
-```
+- `01`–`06` `.sql` files: SQL queries, one per business question
+- `07_rule_comparison.R`: rule comparison in R
+- Power BI dashboard and management summary: in progress
 
 ## Limitations
 
