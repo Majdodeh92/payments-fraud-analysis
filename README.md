@@ -1,6 +1,6 @@
 # Payments Fraud Analysis
 
-End-to-end analysis of 6.36M simulated mobile-money transactions (PaySim) using SQL, R and Power BI, with a one-page management summary.
+End-to-end analysis of 6.36M simulated mobile-money transactions (PaySim) using SQL, R, with a one-page management summary.
 
 ## Business question
 
